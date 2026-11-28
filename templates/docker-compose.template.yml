@@ -17,6 +17,9 @@ services:
     # Security & Port Binding:
     # Always bind strictly to 127.0.0.1 (loopback) to prevent accidental LAN exposure
     # ---------------------------------------------------------------------------
+    # HARDENING NOTE: Do NOT add `user:` or `read_only: true` to this dev service.
+    # It breaks `npm install` and HMR on Windows Docker Desktop. Apply those only
+    # in a prod multi-stage Dockerfile target. Keep polling, loopback, limits and volumes.
     ports:
       - "127.0.0.1:3000:3000"
       - "127.0.0.1:5173:5173" # Vite dev server
@@ -61,6 +64,7 @@ services:
   # OPTIONAL DATABASE SERVICE (PostgreSQL / Redis / etc.):
   # ===========================================================================
   # db:
+  #   # Pin image tag or digest for reproducibility (db only; app builds locally).
   #   image: postgres:16-alpine
   #   container_name: app_postgres_dev
   #   restart: unless-stopped

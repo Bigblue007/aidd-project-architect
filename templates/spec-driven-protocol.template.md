@@ -66,6 +66,10 @@ Agent NIKDY nezačne psát kód aplikace. Místo toho vytvoří soubor `docs/pro
    - Bezpečnostní a architektonická pravidla (např. ochrana layoutu, z-index, offline podpora, limity paměti).
 4. **Část D: Kontrolní seznam implementace (Tasklist):**
    - Očíslované, konkrétní kroky implementace.
+   - **Sizing:** `XS` 1 soubor, `S` 1–2, `M` 3–5, `L` 5–8 (rozdělit), `XL` znovu rozložit.
+   - **Vertical slices:** každý task nese funkční cestu (schema → API → UI), ne vrstvu po vrstvě.
+   - **Každý task:** acceptance criteria, verify příkaz, odhad souborů, závislosti.
+   - **Checkpoint po 2–3 taskech:** testy + build + lidská kontrola.
 
 > 🛑 **STOP & WAIT:** Po vygenerování návrhu se agent **okamžitě zastaví** a předloží návrh uživateli ke kontrole a schválení.
 

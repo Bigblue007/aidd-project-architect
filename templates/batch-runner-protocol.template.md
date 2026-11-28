@@ -21,6 +21,7 @@ Před napsáním jediného řádku kódu musí agent provést globální analýz
    - Má některé issue prerekvizitu v jiném issue (např. úprava schématu před úpravou UI)?
 4. **Sestavení exekuční fronty (Execution Queue):**
    - Seřadit issues do lineární fronty od základních (databáze, schémata, utility) po závislé (byznys logika, UI, export).
+5. **Sizing před každým issue:** Pokud issue zasahuje > 5 souborů, rozděl je na menší tasky nebo ho odmítni jako samostatný spec.
 
 ---
 
@@ -62,6 +63,7 @@ Každé issue v dávce musí být striktně izolováno:
    - `build`, `lint` a `test` musí projít se statusem 0.
 3. **Evidence a komentář na GitHubu:**
    - Přidat komentář se shrnutím řešení a případně issue uzavřít (`gh issue close <id> --comment "Vyřešeno v commitu <hash>"`).
+4. **Checkpoint po každém issue:** testy + build; žádné oslabení `docs/CONSTRAINTS.md`, žádné skipnutí testů.
 
 ---
 
@@ -73,3 +75,4 @@ Pokud během řešení libovolného issue v dávce nastane:
 - Selhání kompilace způsobené vzájemnou nekompatibilitou změn,
 
 **Agent je POVINEN okamžitě zastavit autonomní dávku**, zaznamenat stav do `docs/PROGRESS.md`, vrátit repozitář do posledního zeleného commitu a předložit situaci uživateli s jasným dotazem a možnostmi řešení.
+**Při červeném gate se zastav a nezmenšuj rozsah potichu.** Eskaluj uživateli s konkrétním důkazem.

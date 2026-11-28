@@ -44,6 +44,10 @@ export interface FeatureConfig {
 - **State Store:** `src/store/...`
 - **UI:** `src/components/...`
 
+### 2.4 Open Questions / Nejasnosti
+- [ ] Otázka: ... — Jak byla ověřena: ...
+- [ ] Otázka: ... — Jak byla ověřena: ...
+
 ---
 
 ## 3. Ochranné mantinely (Guardrails)

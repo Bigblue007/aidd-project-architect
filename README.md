@@ -24,11 +24,11 @@ Určitě to znáš: otevřeš editor, napíšeš do chatu své vysněné zadán�
 2. **Modulární dovednosti (Skills / Runbooky):**  
    Pravidla pro opravu chyb nebo správu issues žijí v oddělených souborech a nezaplevelují kontextové okno modelu.
 3. **Fail-Fast namísto tichých záplat:**  
-   Zákaz lepení chybějících dat operátory `||` nebo `?? ""`. Když je něco špatně, systém musí zařvat hned, ne potichu spadnout o tři vrstvy dál.
+   Zákaz lepení chybějících dat operátory `||` nebo `?? ""`. Když je něco špatně, systém musí zařvat hned, ne potichu spadnout o tři vrstvy dál. Zapsaná laťka `docs/CONSTRAINTS.md` navíc hlídá čísla a brání oslabení testů či tichým stubům.
 4. **Chirurgický bugfix (Laser Focus):**  
    Při opravě chyby má agent přísný zákaz dělat nevyžádaný plošný refaktoring okolního kódu.
 5. **Autonomní dávky s pojistkou (`batch_run`):**  
-   Když zadáš agentovi více issues naráz, po každém vyřešeném úkolu znovu zkontroluje stav kódu (**Dynamic Re-evaluation Gate**), aby novou změnou nerozbil to, co právě opravil.
+   Když zadáš agentovi více issues naráz, po každém vyřešeném úkolu znovu zkontroluje stav kódu (**Dynamic Re-evaluation Gate**), aby novou změnou nerozbil to, co právě opravil. Každý krok má důkaz (verification matrix) a checkpoint po 2–3 taskech.
 6. **Vizuální strážce layoutu (UI Layout Guard):**  
    Pravidla pro flexbox (`min-w-0`), uzavřený viewport bez nechtěného scrollu celého okna a sémantický Z-index (0 až 60), aby ti dialogy nepřekrývaly notifikace.
 7. **In-App diagnostika od Day 1:**  
@@ -40,11 +40,15 @@ Určitě to znáš: otevřeš editor, napíšeš do chatu své vysněné zadán�
 
 ## 📦 Co balíček obsahuje
 
+Aktuální verze balíčku: **AIDD v1.1** (Listopad 2026).
+
 V adresáři `templates/` najdeš připravené stavební kameny:
 
 | Šablona | Co řeší v novém projektu |
 |---|---|
 | `AGENTS.template.md` | Autoritativní ústava projektu pro AI agenty s pravidly a workflow zkratkami |
+| `constraints.template.md` | Zapsaná kvalitní laťka s čísly, anti-gaming floor a výjimkami |
+| `adr.template.md` | Záznam architektonických rozhodnutí (ADR) pro nezvratná rozhodnutí |
 | `docker-compose.template.yml` | Kontejner s live HMR pro Windows Docker Desktop (`polling: true`), loopback vazbou `127.0.0.1` a limity paměti |
 | `ci.template.yml` | GitHub Actions workflow od prvního dne (lint, typy, testy, build) |
 | `logger.template.ts` | In-App diagnostický logger s ring bufferem a 1-click Markdown exportem |
@@ -55,6 +59,8 @@ V adresáři `templates/` najdeš připravené stavební kameny:
 | `proposal.template.md` | Šablona pro strukturovaný návrh nové funkce před psaním kódu |
 | `github-issues-protocol.template.md` | Práce s GitHub Issues přes `gh` CLI bez tokenových přepadů |
 | `gitattributes.template` | Ochrana před konflikty konců řádků (LF vs CRLF) mezi Windows a Linuxem |
+
+Podrobnosti o změnách najdeš v [CHANGELOG.md](./CHANGELOG.md).
 
 ---
 

@@ -21,6 +21,20 @@
    - V žádném markdownu ani konfiguraci nesmí být absolutní cesty (žádné `C:\...` ani `/home/...`). Vše musí odkazovat relativně (např. `./docs/ARCHITECTURE.md`).
 7. **Laser Focus při opravách chyb:**
    - Při řešení nahlášeného bugu neprováděj nevyžádaný plošný refaktoring okolního kódu. Dělej chirurgické zásahy.
+8. **AIDD Floor a `docs/CONSTRAINTS.md`:**
+   - Před psaním kódu si přečti `docs/CONSTRAINTS.md`; neoslabuj jej, aby změna prošla.
+   - Žádné nové `@ts-ignore`, `eslint-disable`, `# noqa` ani `# type: ignore`.
+   - Žádné stuby, prázdné `catch` ani `TODO` místo implementace.
+   - Žádné skipnuté nebo smazané testy bez důvodu v commitu.
+   - Žádná tajemství ve zdroji; tento soubor se nesmí oslabit, aby změna prošla.
+
+**Boundaries (Always / Ask first / Never):**
+
+| Úroveň | Pravidla |
+|---|---|
+| Always | validovat vstupy na hranicích, escapovat výstup, používat parametrizované dotazy, testy před commitem, tajemství mimo repo |
+| Ask first | změna schématu, nová závislost, změna CI, změna auth modelu |
+| Never | commit tajemství, editace vendor složek, mazání testů bez schválení, obcházení constraints |
 
 ---
 
@@ -97,3 +111,4 @@ Agent reaguje na tyto standardizované povely uživatele:
 4. Nové datové struktury mají schéma i typový kontrakt.
 5. UI komponenty nezpůsobují horizontální scroll a dodržují z-index stupnici.
 6. Commit zpráva odpovídá Conventional Commits (např. `feat(scope): message` nebo `fix(#12): message`).
+7. `docs/CONSTRAINTS.md` floor projde bez změn a validační suite vrací exit code 0.

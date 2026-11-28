@@ -7,7 +7,7 @@ description: >-
   and verified initial commit. Inspired by ChronicleForge-2D and StoryForge production architectures.
 ---
 
-# AI Project Architect (AIDD v3 — Listopad 2026)
+# AI Project Architect (AIDD v1.1 — Listopad 2026)
 
 Tento autoritativní skill slouží k zakládání, scaffoldingu a architektuře nových softwarových projektů, které jsou od prvního řádku kódu navržené pro spolehlivý, transparentní a vysoce efektivní vývoj ve spolupráci s moderními AI agenty (**Google Antigravity IDE**, **Cursor**, **Claude Code**, **VS Code / Kilo Code**, **GitHub Copilot**).
 
@@ -17,7 +17,7 @@ Vychází z produkčních zkušeností z vývoje systémů **ChronicleForge-2D**
 
 ## 1. Filozofie moderního AIDD (Listopad 2026 Standard)
 
-Tradiční přístup k AI vývoji (jeden monolitický instrukční soubor nebo chaotické chatování) selhává ihned po překročení několika tisíc řádků kódu. Architektura AIDD v3 staví na 8 pevných pilířích:
+Tradiční přístup k AI vývoji (jeden monolitický instrukční soubor nebo chaotické chatování) selhává ihned po překročení několika tisíc řádků kódu. Architektura AIDD v1.1 staví na 8 pevných pilířích:
 
 1. **Ústava projektu (`AGENTS.md`) jako Single Source of Truth:**
    - Centrální kotva obsahující striktní *Non-negotiables*, technologické standardy, sémantiku verzování a *Skill Routing tabulku*.
@@ -53,6 +53,9 @@ Při inicializaci vždy respektuj:
   - Využívej globální MCP server `context7` k ověřování aktuálních verzí frameworků (React, Vite, Next.js, Tailwind v4, Zod, Vitest atd.).
   - Pro práci s GitHub Issues a repozitářem preferuj oficiální `gh` CLI.
   - V Antigravity IDE respektuj pravidla sandboxu (pnpm instalace prováděj dle potřeby, buildy a testy sandboxovaně).
+  - Rozhodnutí o API/knihovně ověř v oficiální dokumentaci (context7 nebo oficiální docs), ne z paměti modelu.
+  - Ulož zdroj a verzi (odkaz + datum) k rozhodnutí nebo do ADR.
+  - Co nelze ověřit, označ `neověřeno` a nestavěj na tom bez potvrzení.
 - **Výhradně relativní cesty:** Žádné absolutní cesty (`file:///C:/...` nebo `D:\...`) v dokumentaci ani v konfiguracích. Vše musí být přenositelné.
 - **Žádný push ani bump verze bez povolení:** Zákaz spouštění `git push` a zákaz vytváření nové verze v `package.json` / git tagu bez výslovného souhlasu uživatele.
 
@@ -68,6 +71,29 @@ flowchart TD
     F4 --> F5[Fáze 5: Kontejnerizace, DX & In-App Logger]
     F5 --> F6[Fáze 6: Validace, Layout Audit & Initial Commit]
 ```
+
+### 3.1 Stop-Turn Gates
+| Gate | Kdy | Povinný výstup | Agent musí |
+|---|---|---|---|
+| G1 Intent | po Fázi 1 | potvrzený restate | ukončit turn, čekat na „ano“ |
+| G2 Spec/Proposal | po návrhu specu | uložený dokument + open questions | ukončit turn, čekat na schválení |
+| G3 Fáze | po každé fázi | splněná exit criteria | zastavit před další fází |
+| G4 Release | před commitem/verzí | splněné DoD + release readiness | čekat na explicitní pokyn |
+
+**Pravidlo:** schválení v předchozím turnu neopravňuje k automatickému pokračování do další fáze, pokud to uživatel výslovně nepožádal (výjimka: `batch_run` dle svého protokolu).
+
+### 3.2 Verification Matrix
+
+| Fáze | Artefakt | Důkaz |
+|---|---|---|
+| 1 | potvrzený intent / spec | explicitní „ano“ v novém turnu |
+| 2 | repo + CI | `git status` čistý, CI workflow existuje |
+| 3 | AGENTS, CONSTRAINTS, ADR | soubory existují, odkazy relativní |
+| 4 | protokoly + šablony | routing tabulka sedí na soubory |
+| 5 | docker + logger | kontejner startuje, logger exportuje report |
+| 6 | build/lint/test | exit code 0, žádné warningy |
+
+**Pravidlo:** „hotovo“ bez důkazu není hotovo.
 
 ---
 
@@ -85,7 +111,12 @@ flowchart TD
    - Runtime, bundler a hlavní knihovny.
    - Typové schéma (např. Zod pro TypeScript, Pydantic pro Python).
    - Testovací framework (Vitest, Playwright, Pytest) a linter (ESLint + Biome / Ruff).
-4. **Čekej na potvrzení uživatele.**
+4. **Intent gate — nejdřív kontext, potom jedna otázka:**
+   - Projdi repo a kontext, teprve pak se ptej. Napiš `HYPOTÉZA`, `JISTOTA: ~xx % — chybí: …`, jednu `OTÁZKU` a `ODHAD`.
+   - Ptej se po jedné otázce, max 5–7 kol; při třech kolech bez růstu jistoty se vrať k reframingu. Při „whatever you think“ nabídni dvě konkrétní možnosti, nepřebírej rozhodnutí.
+   - Výstup: krátký restate `Výsledek / Uživatel / Proč teď / Úspěch / Omezení / Mimo rozsah`; explicitní „ano“ je podmínka pokračování.
+5. **Práh pro spec:** Mini-spec (nebo OpenSpec proposal) je povinný při > 3 souborech, odhadu > 2 hodin agentní práce, více než jednom modulu / veřejném rozhraní, nové závislosti, migraci schématu nebo změně CI. Pro jednosouborovou opravu stačí Issue nebo krátký task.
+6. **Dependency discipline:** Preferuj existující stack před novou knihovnou. Před přidáním ověř velikost, licenci, poslední commit, známé zranitelnosti a alternativu ve standardní knihovně. Jedna závislost na změnu; u bumpu čti changelog a reviewuj lockfile diff. Žádné hromadné „bump dependencies“ commity.
 
 ---
 
@@ -125,6 +156,12 @@ flowchart TD
    - `docs/ARCHITECTURE.md` — Návrh toků dat, modulárních rozhraní a diagramů.
    - `docs/CHANGELOG.md` — Založen se sekcí `## [Unreleased]`.
    - `docs/PROGRESS.md` — Pro sledování kontextu a checkpointů napříč sezeními.
+4. **Zapsaná kvalitní laťka (`docs/CONSTRAINTS.md`):**
+   - Vygeneruj `docs/CONSTRAINTS.md` z `templates/constraints.template.md` a odkaž na něj z `AGENTS.md`.
+   - Do ústavy přidej: „Před psaním kódu si přečti `docs/CONSTRAINTS.md`; neoslabuj jej, aby změna prošla.“
+5. **Architektonická paměť (ADR):**
+   - Pro nezvratná nebo drahá rozhodnutí (databáze, auth, storage, AI provider, veřejné rozhraní, platební model) založ `docs/adr/NNNN-kratky-nazev.md` z `templates/adr.template.md`.
+   - U malých projektů stačí jedna stránka v `docs/ARCHITECTURE.md`; ADR je doplněk, ne povinný strom.
 
 ---
 
@@ -162,6 +199,7 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
      - Bezpečnost: porty svázány na loopback `127.0.0.1:<port>`.
      - Ochrana paměti: nastaveny resource limity (`memory: 2048M`, `cpus: '2.0'`).
      - Volume mapping pro live kód + anonymní volume pro `/app/node_modules`.
+     - **Hardening bez rozbití dev HMR:** `app` dev služba si drží polling, loopback porty, resource limity, bind-mount i anonymní volume pro `/app/node_modules`. `user:` a read-only filesystem neaplikuj na dev službu (rozbily by `npm install` a HMR na Windows Docker Desktop); použij je jen jako komentář / pro prod target multi-stage Dockerfile. Image tag/digest připni jen u db služby.
 2. **In-App Diagnostický Logger od Day 1 (`src/utils/logger.ts`):**
    - Zkopíruj a zprovozni šablonu `templates/logger.template.ts`.
    - In-memory ring buffer (500 položek) v RAM bez zápisu na disk.
@@ -178,6 +216,8 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
      - `test`: Spuštění testovací sady.
      - `test:watch`: Interaktivní testovací režim.
      - `docker:dev`: Spuštění celého stacku přes `docker compose up`.
+4. **UI baseline (pouze pokud projekt obsahuje UI):**
+   - Do `docs/CONSTRAINTS.md` přidej klávesovou dostupnost, viditelný focus, labely formulářů, kontrast 4.5:1 a zero critical/serious axe nález; LCP/CLS budgets jako `warn`, ne fail. Detaily patří do `ui-layout-guard-protocol` až ve v1.2.
 
 ---
 
@@ -188,6 +228,7 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
      ```bash
      pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build
      ```
+   - **Trial run constraints:** na aktuálním kódu musí `docs/CONSTRAINTS.md` floor projít bez změn; čísla musí odpovídat realitě.
 2. **Vizuální audit & Layout Check (pokud projekt obsahuje UI):**
    - Ověř, že kořenový layout obsahuje `overflow-hidden` a správně rozdělené flexboxy.
    - Zkontroluj, že flex položky s proměnným obsahem mají nastaveno `min-w-0`.
@@ -197,8 +238,9 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
 4. **Zobrazení přehledu vytvořených artefaktů:**
    - Vypiš strom adresářů a souborů.
 5. **Návrh Conventional Commit zprávy:**
-   - Např.: `chore: initialize project with AIDD v3 architecture, governance, docker, ci and in-app diagnostics`
+   - Např.: `chore: initialize project with AIDD v1.1 architecture, governance, docker, ci and in-app diagnostics`
 6. **Release Approval Gate:**
+   - **Release readiness:** před migrací zálohuj nebo exportuj data; připrav reverzibilní migraci nebo explicitní „down“ postup; měj známou verzi, kterou lze vrátit (tag/commit); popiš rollback trigger a postup; po release proveď jeden healthcheck nebo smoke test.
    - **Vyčkej na explicitní schválení uživatele před provedením `git commit` i případného `git push`.**
 
 ---
@@ -252,3 +294,5 @@ Při provádění fází čerpej z připravených souborů ve složce `templates
 - `templates/spec-driven-protocol.template.md` $\rightarrow$ `.agents/skills/spec-driven-protocol/SKILL.md`
 - `templates/proposal.template.md` $\rightarrow$ `docs/proposals/proposal.template.md`
 - `templates/AGENTS.template.md` $\rightarrow$ `AGENTS.md`
+- `templates/constraints.template.md` $\rightarrow$ `docs/CONSTRAINTS.md`
+- `templates/adr.template.md` $\rightarrow$ `docs/adr/NNNN-kratky-nazev.md`
