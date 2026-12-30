@@ -36,7 +36,7 @@ export interface FeatureConfig {
 ```
 
 ### 2.2 Zvolené knihovny a závislosti
-- Knihovna X (verze Y) — Důvod volby: ...
+- Knihovna X (verze Y, licence Z, ověřeno přes Context7 YYYY-MM-DD) — Důvod volby: ...
 
 ### 2.3 Architektonický dopad & Komponenty
 - **Types:** `src/types/...`
@@ -58,10 +58,9 @@ export interface FeatureConfig {
 
 ---
 
-## 4. Kontrolní seznam implementace (Tasklist)
+## 4. Kontrolní seznam implementace (Tasklist — Vertical Slices)
 
-- [ ] **Krok 1:** Vytvoření typů a schémat v `src/types/`.
-- [ ] **Krok 2:** Implementace čisté byznys logiky s unit testem.
-- [ ] **Krok 3:** Propojení se stavem (store/databáze).
-- [ ] **Krok 4:** Implementace UI komponenty s ošetřením layoutu.
-- [ ] **Krok 5:** Spuštění plné verifikace (`test`, `lint`, `build`).
+- [ ] **Task 1 (`S`, 1–2 soubory, agent: frontier/fast):** Typy + validační schéma + unit test (`verify: ...`).
+- [ ] **Task 2 (`M`, 2–4 soubory, agent: frontier/fast):** Core logika + testy (`verify: ...`).
+- [ ] **Task 3 (`S`, 1–2 soubory, agent: fast):** Propojení se stavem / UI s ošetřením layoutu (`verify: ...`).
+- [ ] **Checkpoint:** Plná verifikace dle `docs/CONSTRAINTS.md` (floor, lint, typecheck, test, build).

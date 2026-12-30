@@ -57,13 +57,13 @@ flowchart TD
 
 Každé issue v dávce musí být striktně izolováno:
 1. **Jedno issue = Jeden ucelený commit:**
-   - Formát: `fix(#12): <popis>` nebo `feat(#15): <popis>`
+   - Formát: `fix(#12): <popis>` nebo `feat(#15): <popis>` (vždy po schválení uživatelem, pokud nebyl `batch_run` výslovně povolen s auto-commitem; `git push` je zakázán vždy bez samostatného potvrzení).
    - Žádné sloučené monolitické commity pro více nesouvisejících issues.
 2. **Okamžitá verifikace před commitem:**
-   - `build`, `lint` a `test` musí projít se statusem 0.
+   - Všechny aktivní kontroly v `docs/CONSTRAINTS.md` musí projít se statusem 0.
 3. **Evidence a komentář na GitHubu:**
    - Přidat komentář se shrnutím řešení a případně issue uzavřít (`gh issue close <id> --comment "Vyřešeno v commitu <hash>"`).
-4. **Checkpoint po každém issue:** testy + build; žádné oslabení `docs/CONSTRAINTS.md`, žádné skipnutí testů.
+4. **Checkpoint po každém issue:** spusť aktivní kontroly z `docs/CONSTRAINTS.md`; žádné oslabení Floor, žádné skipnutí testů.
 
 ---
 

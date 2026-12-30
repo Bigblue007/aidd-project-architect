@@ -10,7 +10,7 @@
 1. **Fail-Fast Schémata namísto tichých polyfillů:**
    - Zákaz lepení chybějících dat operátory `||` nebo `?? ""` na doménových datech. Pokud vstup nebo AI model vrátí neplatná data, validace (např. Zod/Pydantic) musí okamžitě selhat a reportovat přesnou příčinu.
 2. **Striktní typová bezpečnost (Zero "any"):**
-   - Zákaz volného `any`, zákaz obcházení typů bez explicitního zdůvodnění. Všechny modely a entity musí mít přesné typy v definované vrstvě kontraktů (např. `src/types/`).
+   - Zákaz volného `any`, `as unknown as` i obcházení typů bez explicitního zdůvodnění. Všechny modely a entity musí mít přesné typy v definované vrstvě kontraktů (např. `src/types/`).
 3. **Řízený a neměnný stav (Immutability & State Stores):**
    - Zákaz přímé mutace objektů ve stavových strukturách (`.push()`, `.splice()`). Veškeré změny probíhají přes čisté akce ve storech nebo reducerech.
 4. **Zákaz placeholderů a nekompletního kódu:**
@@ -23,18 +23,21 @@
    - Při řešení nahlášeného bugu neprováděj nevyžádaný plošný refaktoring okolního kódu. Dělej chirurgické zásahy.
 8. **AIDD Floor a `docs/CONSTRAINTS.md`:**
    - Před psaním kódu si přečti `docs/CONSTRAINTS.md`; neoslabuj jej, aby změna prošla.
-   - Žádné nové `@ts-ignore`, `eslint-disable`, `# noqa` ani `# type: ignore`.
+   - Žádné nové `@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore` ani `as unknown as`.
    - Žádné stuby, prázdné `catch` ani `TODO` místo implementace.
    - Žádné skipnuté nebo smazané testy bez důvodu v commitu.
    - Žádná tajemství ve zdroji; tento soubor se nesmí oslabit, aby změna prošla.
+9. **Ověřování knihoven a API (Context7 MCP):**
+   - Před generováním kódu využívajícího API jakékoli knihovny ověř aktuální dokumentaci přes **Context7 MCP** (nebo oficiální dokumentaci), nikoli z paměti modelu ani z `node_modules`.
+   - K architektonickým rozhodnutím v `docs/adr/` uveď zdroj, verzi a datum ověření. Co nelze ověřit, označ `neověřeno`.
 
 **Boundaries (Always / Ask first / Never):**
 
 | Úroveň | Pravidla |
 |---|---|
 | Always | validovat vstupy na hranicích, escapovat výstup, používat parametrizované dotazy, testy před commitem, tajemství mimo repo |
-| Ask first | změna schématu, nová závislost, změna CI, změna auth modelu |
-| Never | commit tajemství, editace vendor složek, mazání testů bez schválení, obcházení constraints |
+| Ask first | změna schématu, nová závislost, změna CI, změna auth/bezpečnostního modelu, `git commit`, bump verze |
+| Never | commit tajemství, `git push` bez výslovného souhlasu, automatický bump verze/tagu, editace vendor složek, mazání testů bez schválení, obcházení constraints |
 
 ---
 
@@ -53,28 +56,38 @@ Agent podporuje dva standardizované režimy práce:
   2. Před každým dalším issue povinně projde **Dynamic Re-evaluation Gate** (ověří, že změny z předchozího issue nerozbily předpoklady dalšího).
   3. Každé issue má vlastní atomický commit (`fix(#X): ...`) a okamžité spuštění testů.
 
+### C. Dual-Agent Routing (Volitelné dělení rolí modelů)
+| Kategorie úkolu | Doporučený model |
+|---|---|
+| Architektura, `docs/adr/`, OpenSpec (`spec_propose`), bezpečnost, code review | Silný / frontier model |
+| Atomická issues (`1–3` soubory), chirurgické bugfixy, unit testy dle hotového specu | Rychlý / ekonomický model |
+
+> **Context Hygiene (menší kontextové okno):** Načti vždy jen `AGENTS.md`, `docs/CONSTRAINTS.md`, **jeden** relevantní skill a soubory zmíněné v issue.
+
 ---
 
 ## 3. Skill Routing Table (Matice specializovaných úloh)
 
 Než začneš analyzovat nebo upravovat kód, VŽDY zkontroluj, zda úkol nespadá pod specializovaný runbook v `.agents/skills/` (nebo `.github/skills/`):
 
-| Typ úkolu | Primární Runbook / Skill | Popis a klíčové zaměření |
-|---|---|---|
-| **Architektura projektu** | `<project>-aidd-architect` | Celková koncepce, modulární hranice, technologické standardy |
-| **Specifikace & Velké celky (OpenSpec)** | `spec-driven-protocol` | Návrhy modulů, schémata, Lastenheft + Pflichtenheft před psaním kódu |
-| **Oprava chyb & Bugfix** | `bug-fixing-protocol` | Chirurgický řez, TDD reprodukce, zákaz fallbacků `||` a `??` |
-| **Dávkové řešení issues** | `batch-runner-protocol` | Autonomní odbavení issues, Dynamic Re-evaluation Gate |
-| **Layout & Vizuální audit** | `ui-layout-guard-protocol` | Prevence overflow, flexbox `min-w-0`, z-index hierarchie |
-| **Správa GitHub Issues** | `github-issues-protocol` | Práce výhradně přes `gh` CLI bez halucinací a tokenových přepadů |
+| Typ úkolu | Primární Runbook / Skill | Cesta | Popis a klíčové zaměření |
+|---|---|---|---|
+| **Architektura projektu** | `<project>-aidd-architect` | `.agents/skills/<project>-aidd-architect/SKILL.md` | Celková koncepce, modulární hranice, doménové standardy |
+| **Specifikace & Velké celky (OpenSpec)** | `spec-driven-protocol` | `.agents/skills/spec-driven-protocol/SKILL.md` | Návrhy modulů, schémata, Lastenheft + Pflichtenheft před psaním kódu |
+| **Oprava chyb & Bugfix** | `bug-fixing-protocol` | `.agents/skills/bug-fixing-protocol/SKILL.md` | Chirurgický řez, TDD reprodukce, zákaz fallbacků `||` a `??` |
+| **Dávkové řešení issues** | `batch-runner-protocol` | `.agents/skills/batch-runner-protocol/SKILL.md` | Autonomní odbavení issues, Dynamic Re-evaluation Gate |
+| **Layout & Vizuální audit** | `ui-layout-guard-protocol` | `.agents/skills/ui-layout-guard-protocol/SKILL.md` | Single-Scroll-Owner, `min-w-0`, Z-index, Playwright/axe *(jen Web/WebView UI)* |
+| **Správa GitHub Issues** | `github-issues-protocol` | `.agents/skills/github-issues-protocol/SKILL.md` | Práce přes `gh` CLI / GitHub MCP bez tokenových přepadů |
 
 ---
 
 ## 4. Technologické standardy & Architektura
 
-* **Stack:** [Doplň: např. TypeScript 5, React 19 / Vite, Tailwind CSS v4]
-* **Architektonický vzor:** [Doplň: např. Modular Monolith / Feature-Sliced Design]
-* **Vrstvení kódu:**
+* **Stack:** [Doplň: např. TypeScript 5, React 19 / Vite, Tailwind CSS v4 | Electron | C++20 + CMake | Rust]
+* **Runtime profil:** [Web / Server-DB | Desktop Hybrid | Native / Systems / Real-Time / CLI]
+* **Linter & kvalita:** [např. `ESLint 9 --max-warnings 0` / `oxlint` / `Biome` / `Ruff` / `clang-tidy` / `clippy -D warnings`]
+* **Architektonický vzor:** [Doplň: např. Modular Monolith / Feature-Sliced Design / DSP + UI]
+* **Vrstvení kódu:** *(přizpůsob zvolenému Runtime profilu)*
   - `src/types/` — Datové kontrakty, Zod schémata, TypeScript interface (Single Source of Truth).
   - `src/store/` — Stavový management (Zustand / Redux Toolkit / Pinia).
   - `src/services/` — Repozitářová vrstva, API klienti, externí služby.

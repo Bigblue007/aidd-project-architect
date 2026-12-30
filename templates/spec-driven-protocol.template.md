@@ -28,6 +28,7 @@ Pokud je v projektu aktivován Spec-Driven Development, repozitář obsahuje:
 ```
 docs/
 ├── specs/                   # Živé specifikace aktuálního stavu systému (aktuální pravda)
+│   ├── README.md            # Index živých specifikací
 │   ├── auth-spec.md
 │   └── data-model-spec.md
 └── proposals/               # Aktivní a dokončené návrhy změn (RFC styl)
@@ -77,8 +78,9 @@ Agent NIKDY nezačne psát kód aplikace. Místo toho vytvoří soubor `docs/pro
 - Teprve po výslovném schválení uživatelem (např. *„Schváleno“*, *„Můžeš implementovat“*) začne agent kódovat.
 - Postupuje přesně podle očíslovaného kontrolního seznamu.
 - Každý krok provází unit nebo integrační test ověřující funkčnost kontraktu.
+- Schválené položky tasklistu lze volitelně rozpadnout na atomická GitHub Issues (`agent:*`) pro delegaci nebo paralelizaci.
 
 ### Krok 3: `spec_archive [nazev-funkce]`
-- Po dokončení implementace a úspěšné verifikaci (build + test + lint) se trvalé specifikace integrují do `docs/specs/[modul].md`.
-- Návrh se označí jako implementovaný a přesune do archivu.
+- Po dokončení implementace a úspěšné verifikaci (build + test + lint) se trvalé specifikace integrují do `docs/specs/[modul].md` a přidají do indexu `docs/specs/README.md`.
+- Návrh se označí jako `IMPLEMENTED` a přesune do `docs/proposals/archive/`.
 - Repozitář si tak udržuje **trvalou paměť záměru (Paper Trail)**, která nezmizí po vyčištění chatu.

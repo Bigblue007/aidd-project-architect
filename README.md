@@ -40,24 +40,25 @@ Určitě to znáš: otevřeš editor, napíšeš do chatu své vysněné zadán�
 
 ## 📦 Co balíček obsahuje
 
-Aktuální verze balíčku: **AIDD v1.1** (Listopad 2026).
+Aktuální verze balíčku: **AIDD v1.2** (Prosinec 2026) — podporuje **3 Runtime profily** (*Web / Server-DB*, *Desktop Hybrid*, *Native / Systems / Real-Time / CLI*) a volitelný **Dual-Agent Routing** (silný model pro architekturu/OpenSpec/review vs. rychlý model pro atomická issues).
 
 V adresáři `templates/` najdeš připravené stavební kameny:
 
 | Šablona | Co řeší v novém projektu |
 |---|---|
-| `AGENTS.template.md` | Autoritativní ústava projektu pro AI agenty s pravidly a workflow zkratkami |
+| `AGENTS.template.md` | Autoritativní ústava projektu pro AI agenty (vč. Context7 pravidla a Dual-Agent Routingu) |
 | `constraints.template.md` | Zapsaná kvalitní laťka s čísly, anti-gaming floor a výjimkami |
+| `check-constraints-floor.template.mjs` | Zero-dependency Node ESM skript vynucující `CONSTRAINTS.md` Floor v CI |
 | `adr.template.md` | Záznam architektonických rozhodnutí (ADR) pro nezvratná rozhodnutí |
 | `docker-compose.template.yml` | Kontejner s live HMR pro Windows Docker Desktop (`polling: true`), loopback vazbou `127.0.0.1` a limity paměti |
-| `ci.template.yml` | GitHub Actions workflow od prvního dne (lint, typy, testy, build) |
-| `logger.template.ts` | In-App diagnostický logger s ring bufferem a 1-click Markdown exportem |
+| `ci.template.yml` | GitHub Actions workflow (lint, Floor Guard, audit, typy, testy, build + volitelný E2E job a Python/Rust/C++ bloky) |
+| `logger.template.ts` | In-App diagnostický logger s ring bufferem, `WeakSet` ochranou, LLM `*_tokens` allowlistem a Markdown exportem |
 | `bug-fixing-protocol.template.md` | Chirurgický postup odstraňování chyb bez plošného přepisování |
 | `batch-runner-protocol.template.md` | Autonomní odbavování dávek úkolů s re-evaluací závislostí |
-| `ui-layout-guard-protocol.template.md` | Prevence přetékání oken a kolizí vrstev v UI |
-| `spec-driven-protocol.template.md` | OpenSpec životní cyklus pro bezpečný návrh velkých funkcí |
+| `ui-layout-guard-protocol.template.md` | Single-Scroll-Owner, `min-w-0`, Z-index 0–60 a automatizovaný Playwright + `@axe-core/playwright` audit |
+| `spec-driven-protocol.template.md` | OpenSpec životní cyklus (`docs/specs/README.md`, `docs/proposals/archive/`) pro velká zadání |
 | `proposal.template.md` | Šablona pro strukturovaný návrh nové funkce před psaním kódu |
-| `github-issues-protocol.template.md` | Práce s GitHub Issues přes `gh` CLI bez tokenových přepadů |
+| `github-issues-protocol.template.md` | Práce s GitHub Issues přes `gh` CLI / MCP, taxonomie štítků a formát delegovatelného issue |
 | `gitattributes.template` | Ochrana před konflikty konců řádků (LF vs CRLF) mezi Windows a Linuxem |
 
 Podrobnosti o změnách najdeš v [CHANGELOG.md](./CHANGELOG.md).
@@ -71,10 +72,10 @@ Podrobnosti o změnách najdeš v [CHANGELOG.md](./CHANGELOG.md).
 Podle toho, jaký AI nástroj preferuješ, máš několik elegantních možností, jak nový projekt založit:
 
 #### A. Google Antigravity IDE (přes globální skill)
-Skill naklonuj nebo zkopíruj do své globální složky dovedností:
+Skill naklonuj nebo zkopíruj do své sdílené globální složky dovedností:
 ```bash
-# Umístění v Antigravity:
-~/.gemini/config/skills/aidd-project-architect/
+# Sdílené globální umístění (Antigravity i další multi-agent nástroje):
+~/.agents/skills/aidd-project-architect/
 ```
 Při zakládání nového projektu v prázdném adresáři jen v chatu napíšeš:
 ```text
@@ -104,7 +105,7 @@ Tyto editory nemají souborový systém pro dynamické globální skilly se samo
 
 ### 2. Multi-Agent podpora v již založeném projektu
 
-Po dokončení scaffoldingu je v kořeni projektu vygenerována centrální ústava **`AGENTS.md`** a v `docs/protocols/` jsou uloženy specializované protokoly (chirurgický bugfix, batch runner, UI guard atd.).
+Po dokončení scaffoldingu je v kořeni projektu vygenerována centrální ústava **`AGENTS.md`** a v `.agents/skills/` jsou uloženy specializované protokoly (chirurgický bugfix, batch runner, UI guard atd.).
 
 Aby tato pravidla automaticky respektovaly všechny různé nástroje, v projektu zůstávají tenké jednořádkové ukazatele:
 - **Claude Code:** soubor `CLAUDE.md` s odkazem `Viz ./AGENTS.md`.

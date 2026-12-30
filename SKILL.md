@@ -2,22 +2,21 @@
 name: aidd-project-architect
 description: >-
   Bootstrap, scaffold, and architect modern software projects optimized from day one for AI-driven development (AIDD / Vibecoding).
-  Guides stack selection, cross-platform repo initialization, setting up the AI governance framework (AGENTS.md constitution,
-  modular skills routing, fail-fast guardrails, verification commands), containerization (Docker, compose with resource limits),
-  and verified initial commit. Inspired by ChronicleForge-2D and StoryForge production architectures.
+  Supports Web/Server-DB, Desktop Hybrid (Electron/Tauri), and Native/Systems/Real-Time/CLI (C++/Rust/Go) profiles with AGENTS.md constitution,
+  modular skills routing, fail-fast guardrails, automated quality gates, and verified initial commit.
 ---
 
-# AI Project Architect (AIDD v1.1 — Listopad 2026)
+# AI Project Architect (AIDD v1.2 — Prosinec 2026)
 
 Tento autoritativní skill slouží k zakládání, scaffoldingu a architektuře nových softwarových projektů, které jsou od prvního řádku kódu navržené pro spolehlivý, transparentní a vysoce efektivní vývoj ve spolupráci s moderními AI agenty (**Google Antigravity IDE**, **Cursor**, **Claude Code**, **VS Code / Kilo Code**, **GitHub Copilot**).
 
-Vychází z produkčních zkušeností z vývoje systémů **ChronicleForge-2D** a **StoryForge** (v0.8.0).
+Vychází z produkčních zkušeností z vývoje systémů **ChronicleForge-2D**, **StoryForge (`v0.9.0`)** a **Harmonia Desktop (`v0.7.1`)**.
 
 ---
 
-## 1. Filozofie moderního AIDD (Listopad 2026 Standard)
+## 1. Filozofie moderního AIDD (Prosinec 2026 Standard)
 
-Tradiční přístup k AI vývoji (jeden monolitický instrukční soubor nebo chaotické chatování) selhává ihned po překročení několika tisíc řádků kódu. Architektura AIDD v1.1 staví na 8 pevných pilířích:
+Tradiční přístup k AI vývoji (jeden monolitický instrukční soubor nebo chaotické chatování) selhává ihned po překročení několika tisíc řádků kódu. Architektura AIDD v1.2 staví na 8 pevných pilířích:
 
 1. **Ústava projektu (`AGENTS.md`) jako Single Source of Truth:**
    - Centrální kotva obsahující striktní *Non-negotiables*, technologické standardy, sémantiku verzování a *Skill Routing tabulku*.
@@ -32,9 +31,9 @@ Tradiční přístup k AI vývoji (jeden monolitický instrukční soubor nebo c
 4. **Dvouúrovňová autonomie agenta (`guided` vs. `batch_run`):**
    - Podpora jak interaktivního vedení krok za krokem (`guided`), tak plně autonomního dávkového odbavování fronty úkolů (`batch_run [issues...]`).
    - V dávkovém režimu je agent chráněn mechanismem **Dynamic Re-evaluation Gate**, který po každém vyřešeném issue re-evaluuje stav repozitáře a chrání předchozí řešení před nechtěnou regresí.
-5. **Kontejnerizace s okamžitým HMR na Windows & Linuxu:**
-   - Docker Compose se souborovým pollingem (`CHOKIDAR_USEPOLLING=true`, `usePolling: true`) pro spolehlivý Hot Module Replacement na Windows Docker Desktop (WSL2 / Hyper-V).
-   - Striktní loopback bind (`127.0.0.1:<port>`) a alokace limitů CPU a paměti, aby kontejner nevysál prostředky pro lokální modely a IDE.
+5. **Reprodukovatelné prostředí dle Runtime profilu:**
+   - Web / Server-DB: Docker Compose se souborovým pollingem (`CHOKIDAR_USEPOLLING=true`, `usePolling: true`), striktní loopback bind (`127.0.0.1:<port>`) a limity CPU/paměti.
+   - Desktop Hybrid a Native/Systems/CLI: bez Dockeru — nativní build/packaging s bezpečnostní baseline (OS keychain, IPC guard, compiler warnings-as-errors).
 6. **Vizuální ochrana layoutu (UI Layout Guard):**
    - Striktní uzavření viewportu (`h-screen overflow-hidden`), prevence přetečení flexboxu (`min-w-0`), standardizovaná sémantická stupnice vrstev (Z-Index 0–60), runtime In-App Layout Guardian a headless ověřování bounding boxů.
 7. **In-App Diagnostika & Logger od Day 1:**
@@ -90,7 +89,7 @@ flowchart TD
 | 2 | repo + CI | `git status` čistý, CI workflow existuje |
 | 3 | AGENTS, CONSTRAINTS, ADR | soubory existují, odkazy relativní |
 | 4 | protokoly + šablony | routing tabulka sedí na soubory |
-| 5 | docker + logger | kontejner startuje, logger exportuje report |
+| 5 | prostředí (profil) + logger | prostředí/build dle profilu funguje, logger exportuje report |
 | 6 | build/lint/test | exit code 0, žádné warningy |
 
 **Pravidlo:** „hotovo“ bez důkazu není hotovo.
@@ -100,9 +99,12 @@ flowchart TD
 ### Fáze 1: Doména, Strategie, Tech Stack a Režim Autonomie
 
 1. **Strukturované zjištění požadavků uživatele:**
-   - **Doména a cíl:** Webová aplikace, backend API, desktop nástroj, herní engine, CLI.
-   - **Požadavky na rozhraní:** Jednostránkový editor / dashboard (h-screen bez scrollu celého okna), dokumentační web se scrollem, nebo bez UI.
-   - **Technologické preference:** Preferovaný jazyk (TypeScript, Python, Rust, Go), framework (React, Next.js, Fastify, FastAPI), styling (Tailwind CSS v4).
+   - **Runtime profil:** zvol jeden ze 3 profilů (řídí Fáze 2, 4, 5 a 6):
+     1. **Web / Server-DB** — webová aplikace, API, databáze v Dockeru.
+     2. **Desktop Hybrid** — Electron / Tauri (bez Dockeru, OS keychain, IPC, packaging).
+     3. **Native / Systems / Real-Time / CLI** — C++ / Rust / Go (VST/DSP, herní enginy, nativní nástroje, bez Dockeru).
+   - **Požadavky na rozhraní:** Web/CSS/WebView UI (dashboard, editor, web se scrollem), čistě nativní GUI, nebo bez UI.
+   - **Technologické preference:** Preferovaný jazyk (TypeScript, Python, Rust, C++, Go), framework (React, Next.js, Fastify, FastAPI, JUCE/iPlug2), styling (Tailwind CSS v4).
    - **Autonomie vývoje:** Přednostní režim spolupráce (`guided` pro těsnou konzultaci vs. `batch_run` pro rychlé odbavování dávek).
    - **Specifikace vs. Issues (OpenSpec):** Zda projekt začíná se Spec-Driven workflow (`docs/specs/` a `docs/proposals/`) pro komplexní domény, nebo čistě přes GitHub Issues (s tím, že OpenSpec lze kdykoliv aktivovat později při škálování).
 2. **Ověření stacku přes `context7`:**
@@ -156,8 +158,10 @@ flowchart TD
    - `docs/ARCHITECTURE.md` — Návrh toků dat, modulárních rozhraní a diagramů.
    - `docs/CHANGELOG.md` — Založen se sekcí `## [Unreleased]`.
    - `docs/PROGRESS.md` — Pro sledování kontextu a checkpointů napříč sezeními.
+   - Volitelně: `docs/specs/README.md` (index živých specifikací při aktivaci OpenSpec) a `docs/audit/` + `docs/ROADMAP.md` pro údržbu po bootstrapu.
 4. **Zapsaná kvalitní laťka (`docs/CONSTRAINTS.md`):**
    - Vygeneruj `docs/CONSTRAINTS.md` z `templates/constraints.template.md` a odkaž na něj z `AGENTS.md`.
+   - Pro JS/TS projekty nainstaluj spustitelný Floor Guard (`templates/check-constraints-floor.template.mjs` → `scripts/check-constraints-floor.mjs`); v C++/Rust/Python tutéž roli plní nativní flagy kompilátoru a linteru.
    - Do ústavy přidej: „Před psaním kódu si přečti `docs/CONSTRAINTS.md`; neoslabuj jej, aby změna prošla.“
 5. **Architektonická paměť (ADR):**
    - Pro nezvratná nebo drahá rozhodnutí (databáze, auth, storage, AI provider, veřejné rozhraní, platební model) založ `docs/adr/NNNN-kratky-nazev.md` z `templates/adr.template.md`.
@@ -176,9 +180,9 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
    - Ze šablony `templates/batch-runner-protocol.template.md`.
    - Řídí autonomní režim odbavování více úkolů (`batch_run`).
    - Sestavení Dependency & Impact Matrix předem, povinný **Dynamic Re-evaluation Gate** před každým krokem a atomické commity per issue.
-3. **`ui-layout-guard-protocol` (pro frontendové projekty):**
+3. **`ui-layout-guard-protocol` (pouze pro Web / CSS / WebView UI; u čistě nativního GUI nebo CLI přeskočit):**
    - Ze šablony `templates/ui-layout-guard-protocol.template.md`.
-   - Strict Viewport Containment, flexbox `min-w-0` pravidlo, sémantická Z-Index stupnice (0 až 60), In-App layout guardian a instrukce pro headless prohlížeč.
+   - Strict Viewport Containment, Single-Scroll-Owner, flexbox `min-w-0`, Z-Index stupnice (0–60), `devLayoutGuardian` a automatizovaný Playwright + `@axe-core/playwright` audit.
 4. **`github-issues-protocol`:**
    - Ze šablony `templates/github-issues-protocol.template.md`.
    - Správa chyb, čtení, zakládání a komentování issues přes `gh` CLI bez tokenových přepadů.
@@ -186,48 +190,38 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
    - Ze šablony `templates/spec-driven-protocol.template.md` a `templates/proposal.template.md`.
    - Řídí životní cyklus velkých funkcí (`spec_propose` $\rightarrow$ `spec_apply` $\rightarrow$ `spec_archive`), přípravu mini-Lastenheftu a technických Zod schémat před psaním kódu.
 6. **Projektový Master Architect skill (`<project>-aidd-architect`):**
-   - Specializovaný autoritativní skill šitý na míru konkrétní doméně daného projektu.
+   - Specializovaný autoritativní skill šitý na míru doméně projektu (např. real-time audio zero-allocation hot path, DSP, DB migrace, kánon příběhu).
 
 ---
 
-### Fáze 5: Kontejnerizace, Vývojářské DX & In-App Diagnostika od Day 1
+### Fáze 5: Prostředí dle Runtime profilu, DX & In-App Diagnostika
 
-1. **Kontejnerizace prostředí pro okamžitý HMR na Windows & Linuxu:**
-   - Vytvoř `Dockerfile` s multi-stage strukturou (dev vs. prod cíl).
-   - Vytvoř `docker-compose.yml` ze šablony `templates/docker-compose.template.yml`:
-     - Podpora Windows Docker Desktop: nastaveny proměnné `CHOKIDAR_USEPOLLING=true`, `WATCHPACK_POLLING=true` a bundler watcher polling.
-     - Bezpečnost: porty svázány na loopback `127.0.0.1:<port>`.
-     - Ochrana paměti: nastaveny resource limity (`memory: 2048M`, `cpus: '2.0'`).
-     - Volume mapping pro live kód + anonymní volume pro `/app/node_modules`.
-     - **Hardening bez rozbití dev HMR:** `app` dev služba si drží polling, loopback porty, resource limity, bind-mount i anonymní volume pro `/app/node_modules`. `user:` a read-only filesystem neaplikuj na dev službu (rozbily by `npm install` a HMR na Windows Docker Desktop); použij je jen jako komentář / pro prod target multi-stage Dockerfile. Image tag/digest připni jen u db služby.
-2. **In-App Diagnostický Logger od Day 1 (`src/utils/logger.ts`):**
-   - Zkopíruj a zprovozni šablonu `templates/logger.template.ts`.
-   - In-memory ring buffer (500 položek) v RAM bez zápisu na disk.
-   - Automatická cenzura API klíčů (`sk-...`), Bearer tokenů a hesel.
-   - Globální zachycení `window.onerror` a `unhandledrejection`.
-   - Metoda `logger.exportMarkdownReport()` pro 1-click vygenerování souhrnu pro AI asistenta.
-   - (Pro React/UI aplikace) Vytvoř základní modální okno nebo vývojářskou klávesovou zkratku (např. Ctrl+Shift+L) pro zobrazení a export logů.
-3. **Vývojářské skripty a konfigurace (`package.json` / `Makefile` / `Taskfile`):**
-   - Zadej standardizované skripty:
-     - `dev`: Lokální start s live reloadem.
-     - `build`: Produkční kompilace.
-     - `lint`: Statická analýza a formátování.
-     - `typecheck`: Typová kontrola bez generování artefaktů.
-     - `test`: Spuštění testovací sady.
-     - `test:watch`: Interaktivní testovací režim.
-     - `docker:dev`: Spuštění celého stacku přes `docker compose up`.
-4. **UI baseline (pouze pokud projekt obsahuje UI):**
-   - Do `docs/CONSTRAINTS.md` přidej klávesovou dostupnost, viditelný focus, labely formulářů, kontrast 4.5:1 a zero critical/serious axe nález; LCP/CLS budgets jako `warn`, ne fail. Detaily patří do `ui-layout-guard-protocol` až ve v1.2.
+1. **Nastavení prostředí podle profilu zvoleného ve Fázi 1:**
+
+| Profil | Prostředí & Bezpečnostní baseline |
+|---|---|
+| **1. Web / Server-DB** | Multi-stage `Dockerfile` + `docker-compose.yml` (`templates/docker-compose.template.yml`): polling pro Windows Docker Desktop (`CHOKIDAR_USEPOLLING=true`, `WATCHPACK_POLLING=true`), loopback `127.0.0.1:<port>`, limity (`memory: 2048M`, `cpus: '2.0'`), bind-mount + anonymní `/app/node_modules`. `user:` a read-only FS jen pro prod target; digest/tag připni u DB. Volitelně kontrola běžících portů (`127.0.0.1`, nikdy `0.0.0.0`). |
+| **2. Desktop Hybrid** (Electron / Tauri) | Bez Dockeru. **Desktop Security Baseline:** tajemství výhradně v OS keychainu (`safeStorage` / `keyring`), ne v rendereru/`localStorage`; IPC validace povoleného podadresáře proti Path Traversal; `sandbox: true`, `will-navigate` guard, `Content-Security-Policy` v `index.html`. Volitelně tag-driven `release.yml` (Win/Linux). |
+| **3. Native / Systems / Real-Time / CLI** (C++ / Rust / Go) | Bez Dockeru (přímý HW/audio/GPU přístup). Deklarativní build (`CMakePresets.json` / `Cargo.toml` + lockfile), warnings-as-errors (`-Wall -Wextra -Werror` / `clippy -D warnings`), debug sanitizers (ASan/UBSan). |
+
+2. **In-App Diagnostický Logger od Day 1:**
+   - Pro JS/TS použij `templates/logger.template.ts` → `src/utils/logger.ts` (in-memory ring buffer 500 záznamů, redakce `sk-or-v1-`, `Bearer`, `JWT` s allowlistem LLM `*_tokens` metrik, `WeakSet` ochrana proti kruhovým referencím, globální zachycení chyb, `exportMarkdownReport()`). Doporučení: přidej základní unit test redakce a ring bufferu.
+   - Pro C++/Rust/Python implementuj tentýž princip (ring buffer + redakce + Markdown export) idiomaticky v cílovém jazyce.
+3. **Vývojářské skripty a konfigurace (`package.json` / `Makefile` / `CMakePresets.json` / `Taskfile`):**
+   - Standardizované příkazy: `dev`, `build`, `lint`, `typecheck`, `test`, `test:watch`, `constraints:check` (a pro Profil 1 `docker:dev`, pro UI `test:e2e`).
+4. **UI baseline (pouze pokud projekt obsahuje Web / CSS / WebView UI):**
+   - Do `docs/CONSTRAINTS.md` přidej klávesovou dostupnost, viditelný focus, labely formulářů, kontrast ≥ 4.5:1 a zero critical/serious axe nález; LCP/CLS budgets jako `warn`. Automatizovaný Light/Dark Playwright + `@axe-core/playwright` audit řídí `ui-layout-guard-protocol`.
 
 ---
 
 ### Fáze 6: Validace, Layout Audit, Sanity Check & Initial Commit
 
 1. **Ověření integrity projektu (Sanity Check):**
-   - Spusť validační sadu:
-     ```bash
-     pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build
-     ```
+   - Spusť aktivní validační sadu z `docs/CONSTRAINTS.md` podle zvoleného profilu:
+     - **JS/TS:** `pnpm run constraints:check && pnpm run typecheck && pnpm run lint && pnpm test && pnpm run build`
+     - **Python:** `uv run ruff check . && uv run pytest`
+     - **Rust:** `cargo clippy -- -D warnings && cargo test`
+     - **C++/CMake:** `cmake --build --preset default && ctest --preset default --output-on-failure`
    - **Trial run constraints:** na aktuálním kódu musí `docs/CONSTRAINTS.md` floor projít bez změn; čísla musí odpovídat realitě.
 2. **Vizuální audit & Layout Check (pokud projekt obsahuje UI):**
    - Ověř, že kořenový layout obsahuje `overflow-hidden` a správně rozdělené flexboxy.
@@ -238,7 +232,7 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
 4. **Zobrazení přehledu vytvořených artefaktů:**
    - Vypiš strom adresářů a souborů.
 5. **Návrh Conventional Commit zprávy:**
-   - Např.: `chore: initialize project with AIDD v1.1 architecture, governance, docker, ci and in-app diagnostics`
+   - Např.: `chore: initialize project with AIDD v1.2 architecture, governance, ci and in-app diagnostics`
 6. **Release Approval Gate:**
    - **Release readiness:** před migrací zálohuj nebo exportuj data; připrav reverzibilní migraci nebo explicitní „down“ postup; měj známou verzi, kterou lze vrátit (tag/commit); popiš rollback trigger a postup; po release proveď jeden healthcheck nebo smoke test.
    - **Vyčkej na explicitní schválení uživatele před provedením `git commit` i případného `git push`.**
@@ -247,7 +241,7 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
 
 ## 4. Režim práce agenta a Autonomie (Reference pro uživatele)
 
-Jakmile je projekt inicializován, uživatel může agenta řídit třemi standardními způsoby:
+Jakmile je projekt inicializován, uživatel může agenta řídit třemi standardními způsoby (s volitelným **Dual-Agent Routingem** v `AGENTS.md`: silný model pro architekturu/ADR/OpenSpec/review, ekonomický model pro atomická 1–3 souborová issues a unit testy):
 
 ### A. Interaktivní režim (`guided`)
 ```text
@@ -278,6 +272,10 @@ Agent aktivuje `spec-driven-protocol`:
 3. Po schválení (`spec_apply: export-epub`) provede implementaci krok za krokem s testy.
 4. Po dokončení verifikace (`spec_archive: export-epub`) integruje dokumentaci do `docs/specs/`.
 
+### D. Periodický Read-Only Quality Audit & Dependency Roadmap (Post-Bootstrap)
+- **Každé 2–3 milníky:** proveď read-only audit do `docs/audit/YYYY-MM-DD-quality-audit.md` s delta scorecardem (Floor, `audit` závislostí, coverage, velikost bundlu/binárky, E2E/WCAG matice, bezpečnostní hranice). Výstupem jsou konkrétní GitHub Issues, ne tiché opravy.
+- **Před větší dávkou (`batch_run`):** seřaď otevřená issues v `docs/ROADMAP.md` podle technických závislostí a **matice kolizních souborů** (tooling/hygiena → bezpečnost/jádro → optimalizace → OpenSpec epicy).
+
 ---
 
 ## 5. Šablony v repozitáři skillu
@@ -295,4 +293,5 @@ Při provádění fází čerpej z připravených souborů ve složce `templates
 - `templates/proposal.template.md` $\rightarrow$ `docs/proposals/proposal.template.md`
 - `templates/AGENTS.template.md` $\rightarrow$ `AGENTS.md`
 - `templates/constraints.template.md` $\rightarrow$ `docs/CONSTRAINTS.md`
+- `templates/check-constraints-floor.template.mjs` $\rightarrow$ `scripts/check-constraints-floor.mjs`
 - `templates/adr.template.md` $\rightarrow$ `docs/adr/NNNN-kratky-nazev.md`

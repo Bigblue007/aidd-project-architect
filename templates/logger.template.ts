@@ -21,6 +21,67 @@ export interface LogEntry {
   details?: unknown;
 }
 
+const API_KEY_REGEX = /sk-or-v1-[A-Za-z0-9_-]+/g;
+const GENERIC_SK_KEY_REGEX = /sk-[A-Za-z0-9_-]{20,}/g;
+const BEARER_TOKEN_REGEX = /Bearer\s+[A-Za-z0-9._~+/-]+=*/gi;
+const JWT_REGEX = /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g;
+const SENSITIVE_KEY_NAME_REGEX = /key|token|secret|password|authorization|auth/i;
+// LLM token usage metrics contain "token" but are non-sensitive statistics.
+const TOKEN_METRICS_KEY_REGEX =
+  /^(prompt_tokens|completion_tokens|total_tokens|cached_tokens|reasoning_tokens|prompt_tokens_details|completion_tokens_details|[a-z0-9_]*_tokens)$/i;
+
+/**
+ * Redacts known sensitive strings (API keys, JWTs, bearer tokens).
+ */
+export function sanitizeText(text: string): string {
+  return text
+    .replace(API_KEY_REGEX, 'sk-or-***')
+    .replace(GENERIC_SK_KEY_REGEX, 'sk-***')
+    .replace(BEARER_TOKEN_REGEX, 'Bearer [REDACTED_TOKEN]')
+    .replace(JWT_REGEX, 'eyJ***');
+}
+
+/**
+ * Recursively redacts sensitive fields while preserving LLM token metrics
+ * and guarding against circular references.
+ */
+export function sanitizeData(data: unknown, seen: WeakSet<object> = new WeakSet()): unknown {
+  if (data === null || data === undefined) return data;
+  if (typeof data === 'string') return sanitizeText(data);
+  if (typeof data === 'number' || typeof data === 'boolean' || typeof data === 'bigint') return data;
+
+  if (data instanceof Error) {
+    return {
+      name: data.name,
+      message: sanitizeText(data.message),
+      stack: data.stack ? sanitizeText(data.stack) : undefined,
+    };
+  }
+
+  if (typeof data === 'object') {
+    if (seen.has(data)) return '[Circular Reference]';
+    seen.add(data);
+
+    if (Array.isArray(data)) {
+      return data.map((item) => sanitizeData(item, seen));
+    }
+
+    const sanitized: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (TOKEN_METRICS_KEY_REGEX.test(key)) {
+        sanitized[key] = sanitizeData(value, seen);
+      } else if (SENSITIVE_KEY_NAME_REGEX.test(key)) {
+        sanitized[key] = typeof value === 'string' && value.startsWith('sk-') ? 'sk-***' : '[REDACTED]';
+      } else {
+        sanitized[key] = sanitizeData(value, seen);
+      }
+    }
+    return sanitized;
+  }
+
+  return String(data);
+}
+
 class DiagnosticLogger {
   private static instance: DiagnosticLogger;
   private readonly maxLogs = 500;
@@ -59,25 +120,10 @@ class DiagnosticLogger {
   }
 
   /**
-   * Redacts sensitive secrets, API keys, and bearer tokens from logs.
+   * Redacts sensitive secrets, API keys, JWTs, and bearer tokens from logs.
    */
   private sanitize(data: unknown): unknown {
-    if (!data) return data;
-    if (typeof data === 'string') {
-      return data
-        .replace(/(Bearer\s+)[A-Za-z0-9._~+/-]+=*/gi, '$1[REDACTED_TOKEN]')
-        .replace(/(sk-[A-Za-z0-9_-]{20,})/gi, '[REDACTED_API_KEY]')
-        .replace(/(password|secret|token|apiKey)\s*[:=]\s*["']?[^"'\s,]+["']?/gi, '$1=[REDACTED]');
-    }
-    if (typeof data === 'object') {
-      try {
-        const str = JSON.stringify(data);
-        return JSON.parse(this.sanitize(str) as string);
-      } catch {
-        return '[Unserializable Object]';
-      }
-    }
-    return data;
+    return sanitizeData(data);
   }
 
   private addEntry(level: LogLevel, category: LogCategory, message: string, details?: unknown): void {

@@ -25,9 +25,9 @@ jobs:
       # =========================================================================
       - name: Setup pnpm (or npm / bun)
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
-          run_install: false
+        # Reads version from "packageManager" in package.json; otherwise set:
+        # with:
+        #   version: 11
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,8 +41,15 @@ jobs:
       - name: Run linter
         run: pnpm run lint
 
-      - name: Run type check
-        run: pnpm run typecheck # or tsc --noEmit if separate
+      - name: Check CONSTRAINTS Floor
+        run: pnpm run constraints:check
+
+      - name: Audit dependencies
+        # Use --prod if devDependency advisories are tracked separately
+        run: pnpm audit --audit-level=high
+
+      - name: Typecheck
+        run: pnpm run typecheck # or skip if covered by build (tsc -b)
 
       - name: Run test suite
         run: pnpm test
@@ -81,3 +88,48 @@ jobs:
       # - name: Run tests
       #   run: cargo test
       # =========================================================================
+      # C++ / CMAKE STACK ALTERNATIVE (Uncomment when using C++ / VST / DSP):
+      # =========================================================================
+      # - name: Configure (CMakePresets.json)
+      #   run: cmake --preset default
+      # - name: Build
+      #   run: cmake --build --preset default
+      # - name: Test
+      #   run: ctest --preset default --output-on-failure
+      # - name: Lint (optional)
+      #   run: clang-tidy -p build $(find src -name '*.cpp')
+      # =========================================================================
+
+  # ===========================================================================
+  # OPTIONAL: E2E LAYOUT & WCAG 2.1 AA JOB (Uncomment for UI projects)
+  # ===========================================================================
+  # e2e:
+  #   name: E2E Layout & WCAG (Playwright)
+  #   needs: validate
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 15
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
+  #     - name: Setup pnpm
+  #       uses: pnpm/action-setup@v4
+  #     - name: Setup Node.js
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: '22'
+  #         cache: 'pnpm'
+  #     - name: Install dependencies
+  #       run: pnpm install --frozen-lockfile
+  #     - name: Install Playwright Chromium
+  #       run: pnpm exec playwright install --with-deps chromium
+  #     - name: Run production build
+  #       run: pnpm run build
+  #     - name: Run E2E layout & WCAG tests
+  #       run: pnpm run test:e2e
+  #     - name: Upload Playwright E2E results
+  #       if: always()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: playwright-e2e-results
+  #         path: test-results/
+  #         retention-days: 7

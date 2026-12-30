@@ -40,21 +40,24 @@ description: "Chirurgický bug-fixing protokol a ochranná brzda. Triggery: bug,
 ---
 
 ## 5. Přísná typová disciplína (Zero "any")
-- Zákaz obcházení typů přes `any`, `as unknown as Type` nebo `@ts-ignore` bez výslovného schválení.
+- Zákaz obcházení typů přes `any`, `as unknown as Type`, `@ts-ignore` nebo `eslint-disable` bez výslovného schválení.
 - Pokud chyba plyne z nepřesného typu, nejprve oprav a zpřísni TypeScript rozhraní či Zod schéma v `src/types/`.
 
 ---
 
 ## 6. Závazná verifikace (Definition of Done)
-Před ohlášením opravy VŽDY spusť kompletní validační sadu:
+Před ohlášením opravy VŽDY spusť aktivní validační sadu dle `docs/CONSTRAINTS.md`:
 ```bash
 # Node / TypeScript:
-pnpm test && pnpm lint && pnpm build
+pnpm run constraints:check && pnpm test && pnpm lint && pnpm build
 
 # Python:
 uv run pytest && uv run ruff check .
 
 # Rust:
 cargo test && cargo clippy -- -D warnings
+
+# C++ / CMake:
+cmake --build --preset default && ctest --preset default --output-on-failure
 ```
-Žádný commit nesmí být vytvořen, dokud projekt čistě neprojde všemi třemi kroky.
+Žádný commit nesmí být vytvořen bez exit code `0` u všech aktivních kontrol.

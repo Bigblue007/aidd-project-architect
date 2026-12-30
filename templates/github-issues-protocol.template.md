@@ -14,8 +14,8 @@ description: "Standardizovaný protokol pro správu chyb, úkolů a připomínek
 1. **Jediný zdroj požadavků:**
    - Každá nová netriviální připomínka, hlášení chyby nebo námět na novou funkci dostane své číslo issue (např. `#12`).
    - Commity se odkazují na issue: `fix(#12): <popis>` nebo `feat(#15): <popis>`.
-2. **Práce přes GitHub CLI (`gh`):**
-   - Využívá se výhradně oficiální `gh` CLI s autorizovaným účtem.
+2. **Práce přes GitHub CLI (`gh`) nebo GitHub MCP:**
+   - Využívej oficiální `gh` CLI (nebo GitHub MCP, pokud je dostupné) s autorizovaným účtem.
    - Příklad výpisu otevřených issues:
      ```bash
      gh issue list --state open --limit 10
@@ -44,8 +44,16 @@ description: "Standardizovaný protokol pro správu chyb, úkolů a připomínek
 
 ## 2. Doporučené štítky (Labels)
 
-- `bug` $\rightarrow$ Nahlášená chyba (rozpad UI, selhání parseru, chybná validace).
-- `enhancement` $\rightarrow$ Nová funkce, optimalizace nebo architektonické rozšíření.
-- `refactor` $\rightarrow$ Chirurgická úprava struktury bez změny vnějšího chování.
-- `documentation` $\rightarrow$ Aktualizace architektury, návodů nebo changelogu.
-- `ai-prompt` $\rightarrow$ Úpravy promptů, modelů nebo systémových instrukcí pro LLM.
+- **Typ:** `bug`, `feat`, `refactor`, `security`, `docs`, `chore`
+- **Priorita:** `priority:critical`, `priority:high`, `priority:medium`, `priority:low`
+- **Agent routing (volitelné):** `agent:frontier` (architektura, ADR, OpenSpec, bezpečnost) / `agent:fast` (atomické 1–3 souborové úkoly, bugfixy, unit testy) — případně názvy konkrétních nástrojů týmu.
+
+---
+
+## 3. Povinná struktura delegovatelného Issue
+
+Každé issue určené pro delegaci (zejména menšímu / ekonomickému modelu) musí obsahovat:
+1. **Kontext & cíl** (2–3 věty).
+2. **Dotčené soubory** (přesné relativní cesty, max 3–5 souborů).
+3. **Acceptance Criteria** (ověřitelný checklist).
+4. **Verification command** (přesný příkaz z `docs/CONSTRAINTS.md`, který musí vrátit exit code `0`).

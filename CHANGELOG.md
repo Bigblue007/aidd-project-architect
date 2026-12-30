@@ -6,6 +6,29 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/) a p
 
 ## [Unreleased]
 
+## [1.2] - 2026-12-30
+
+### Added
+- 3 Runtime profily ve Fázi 1 a Fázi 5 (`Web / Server-DB`, `Desktop Hybrid`, `Native / Systems / Real-Time / CLI`) + podpora `C++ / CMake` ve Fázi 1, 6 a `templates/ci.template.yml`.
+- Zero-dependency Floor Guard `templates/check-constraints-floor.template.mjs` (zakázané direktivy, `as unknown as`, stuby, prázdné `catch`, `TODO`, podezřelé klíče, absolutní cesty v odkazech `docs/`).
+- Volitelný `e2e` job (Playwright + upload artefaktů) v `templates/ci.template.yml`.
+- Volitelný Dual-Agent Routing (frontier vs. ekonomický model) a pravidlo Context Hygiene v `templates/AGENTS.template.md`; rozšířená taxonomie štítků a 4bodový formát delegovatelného issue v `templates/github-issues-protocol.template.md`.
+- Periodický read-only Quality Audit (`docs/audit/`) a Dependency Roadmap (`docs/ROADMAP.md`) v `SKILL.md` §4 D.
+- Plán upgradu `docs/plans/2026-12-30-aidd-v1.2-upgrade.md`.
+
+### Changed
+- `SKILL.md` a `README.md` na verzi 1.2 (inspirace rozšířena o StoryForge `v0.9.0` a Harmonia Desktop `v0.7.1`).
+- `templates/ui-layout-guard-protocol.template.md`: Single-Scroll-Owner, ochrana `<header>`, vylepšený `devLayoutGuardian` s deduplikací a cleanupem, automatizovaný Playwright + `@axe-core/playwright` audit (Light + Dark × všechny pohledy/modály).
+- `templates/ci.template.yml`: odstraněna hardcoded verze `pnpm v9` (čte `packageManager`), přidány kroky `constraints:check` a `pnpm audit --audit-level=high`.
+- `templates/constraints.template.md`: `as unknown as` a absolutní cesty ve Floor; `Floor Guard` a volitelný `E2E Layout & WCAG` v Enforced; velikost bundlu/binárky v Measured.
+- `templates/AGENTS.template.md`: pravidlo Context7 MCP, explicitní `git commit`/`git push`/bump verze v `Boundaries`, relativní cesty v `Skill Routing Table`, přehled linterů napříč stacky.
+- `templates/spec-driven-protocol.template.md` a `templates/proposal.template.md`: index `docs/specs/README.md`, archivace do `docs/proposals/archive/`, licence a Context7 ověření, `sizing`/`agent`/`verify` v tasklistu.
+- `templates/batch-runner-protocol.template.md` a `templates/bug-fixing-protocol.template.md`: vyjasnění commit vs. push, `eslint-disable`, C++/CMake příklad a odkaz na `docs/CONSTRAINTS.md`.
+
+### Fixed
+- `templates/logger.template.ts`: allowlist pro LLM metriky `*_tokens` (už necenzuruje `prompt_tokens`/`completion_tokens`/`total_tokens`), `WeakSet` ochrana proti kruhovým referencím, redakce JWT a `sk-or-v1-`, bezpečná serializace `Error`.
+- `README.md`: opraven odkaz `docs/protocols/` → `.agents/skills/` a globální cesta `~/.gemini/config/skills/` → `~/.agents/skills/`.
+
 ## [1.1] - 2026-11-28
 
 ### Added
@@ -30,6 +53,7 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/) a p
 - `README.md` s představením balíčku a tabulkou šablon.
 - 11 šablon v `templates/`: `AGENTS`, `proposal`, `spec-driven`, `batch-runner`, `bug-fixing`, `ui-layout-guard`, `github-issues`, `docker-compose`, `ci`, `logger`, `gitattributes`.
 
-[Unreleased]: https://github.com/Bigblue007/aidd-project-architect/compare/v1.1...HEAD
+[Unreleased]: https://github.com/Bigblue007/aidd-project-architect/compare/v1.2...HEAD
+[1.2]: https://github.com/Bigblue007/aidd-project-architect/compare/v1.1...v1.2
 [1.1]: https://github.com/Bigblue007/aidd-project-architect/compare/v1.0...v1.1
 [1.0]: https://github.com/Bigblue007/aidd-project-architect/releases/tag/v1.0

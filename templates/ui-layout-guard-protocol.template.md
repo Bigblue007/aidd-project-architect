@@ -9,29 +9,30 @@ description: "Vizuální audit, ochrana layoutu a prevence nechtěného přeték
 
 ---
 
-## 1. Pravidlo 1: Striktní uzavření viewportu (Strict Viewport Containment)
+## 1. Pravidlo 1: Striktní uzavření viewportu a Single-Scroll-Owner
 
-U aplikací typu dashboard, editor, webová pracovní plocha či herní rozhraní nesmí kořenový prvek okna NIKDY nechtěně přetékat:
+U aplikací typu dashboard, editor, webová pracovní plocha či herní rozhraní nesmí kořenový prvek okna NIKDY nechtěně přetékat a každý pohled má **jediného vlastníka vertikálního scrollu**:
 - **Root Container:**
   ```tsx
   <div className="h-screen w-screen overflow-hidden flex flex-col bg-background text-foreground">
-    <Header className="flex-shrink-0" />
-    <main className="flex-1 min-h-0 flex overflow-hidden">
+    <Header className="shrink-0" />
+    <main className="flex-1 min-w-0 min-h-0 flex overflow-hidden">
       {/* Vnitřní panely */}
     </main>
-    <Footer className="flex-shrink-0" />
+    <Footer className="shrink-0" />
   </div>
   ```
-- **Zlaté pravidlo vnitřního scrollu:**
-  Každý posuvný panel uvnitř flex kontejneru **MUSÍ mít `min-h-0`** (ve vertikálním směru) a **`overflow-y-auto`**. Bez `min-h-0` flexbox ignoruje výšku rodiče a přeteče celou obrazovku.
+- **Zákaz `h-[calc(100vh-...)]`:** Výška panelů musí vycházet z flex rodiče (`h-full min-h-0`), nikdy z pevně odečtené výšky hlavičky.
+- **Zlaté pravidlo vnitřního scrollu (Single-Scroll-Owner):**
+  Každý posuvný panel uvnitř flex kontejneru **MUSÍ mít `min-h-0`** a **`overflow-y-auto`**. Žádný aktivní vertikální scrollovací kontejner nesmí obalovat další dlouhý vertikální scrollovací kontejner (např. `div.overflow-y-auto` kolem `textarea` editoru).
 
 ---
 
-## 2. Pravidlo 2: Flexbox Overflow Prevention (`min-w-0`)
+## 2. Pravidlo 2: Flexbox Overflow Prevention (`min-w-0`) & Header bez ořezu
 
 Nejčastější příčinou nechtěného horizontálního scrollbaru na celé stránce je flexbox položka s dlouhým textem nebo tabulkou:
 - Jakýkoliv flex potomní prvek obsahující text, tagy, cesty k souborům nebo tabulku **MUSÍ mít třídu `min-w-0`** (nebo `overflow-hidden truncate`).
-- Bez `min-w-0` má flex položka výchozí `min-width: auto`, což donutí rodiče expandovat mimo šířku viewportu.
+- Tlačítka a badge v `<header>` a toolbarech musí používat `whitespace-nowrap`, aby se na užších šířkách nelámaly do 2–3 řádků a nepřetékaly (`header.scrollWidth <= header.clientWidth`).
 
 ---
 
@@ -53,39 +54,78 @@ Zákaz náhodných hodnot typu `z-[9999]`, `z-[999]`, které vedou k válce z-in
 
 ## 4. Pravidlo 4: In-App Dev Layout Guardian (Detekce v reálném čase)
 
-Do kořenové komponenty aplikace (pouze v `development` režimu) vlož lehký detektor přetečení:
+Do kořenové komponenty aplikace (pouze v `development` režimu) vlož lehký detektor s deduplikací varování a cleanup funkcí pro `useEffect`:
 
 ```tsx
 // src/utils/devLayoutGuardian.ts
-export function initLayoutGuardian(): void {
-  if (process.env.NODE_ENV !== 'development' && !import.meta.env?.DEV) return;
+export function initLayoutGuardian(): () => void {
+  if (!import.meta.env?.DEV || typeof window === 'undefined') return () => {};
 
-  const checkOverflow = () => {
-    const docWidth = document.documentElement.offsetWidth;
+  let lastKey = '';
+  const warnOnce = (key: string, message: string) => {
+    if (key === lastKey) return;
+    lastKey = key;
+    console.warn(message);
+  };
+
+  const checkLayout = () => {
+    const docWidth = document.documentElement.clientWidth;
     const scrollWidth = document.documentElement.scrollWidth;
-    if (scrollWidth > docWidth) {
-      console.warn(
-        `[LAYOUT GUARDIAN] Detekován nechtěný horizontální scroll! Viewport: ${docWidth}px, Obsah: ${scrollWidth}px.`
+    if (scrollWidth > docWidth + 1) {
+      warnOnce(
+        `doc:${docWidth}:${scrollWidth}`,
+        `[Layout Guardian] Horizontální scroll: viewport ${docWidth}px, obsah ${scrollWidth}px.`
       );
+      return;
+    }
+
+    const header = document.querySelector('header');
+    if (header && header.scrollWidth > header.clientWidth + 1) {
+      warnOnce(
+        `header:${header.clientWidth}:${header.scrollWidth}`,
+        `[Layout Guardian] Přetečení <header>: ${header.clientWidth}px / ${header.scrollWidth}px.`
+      );
+      return;
+    }
+
+    for (const panel of document.querySelectorAll('[data-collapsed-panel]')) {
+      const label = panel.querySelector('.vertical-label');
+      if (!label) continue;
+      const pr = panel.getBoundingClientRect();
+      const lr = label.getBoundingClientRect();
+      const overflowPx = Math.round(Math.max(0, pr.left - lr.left, lr.right - pr.right));
+      if (overflowPx > 1) {
+        const id = panel.getAttribute('data-collapsed-panel') ?? 'unknown';
+        warnOnce(`panel:${id}:${overflowPx}`, `[Layout Guardian] Přetečení sbaleného panelu "${id}" o ${overflowPx}px.`);
+        return;
+      }
     }
   };
 
-  window.addEventListener('resize', checkOverflow);
-  setInterval(checkOverflow, 3000);
+  window.addEventListener('resize', checkLayout);
+  const interval = setInterval(checkLayout, 4000);
+  const timeout = setTimeout(checkLayout, 1000);
+  return () => {
+    window.removeEventListener('resize', checkLayout);
+    clearInterval(interval);
+    clearTimeout(timeout);
+  };
 }
 ```
 
 ---
 
-## 5. Pravidlo 5: Vizuální inspekce přes Browser DevTools / Subagenta
+## 5. Pravidlo 5: Automatizovaný Playwright + `@axe-core/playwright` Audit
 
-Při změnách rozložení stránky nebo přidávání nových dialogů:
-1. **Ověření kolizí prvků:**
-   - Otevři aplikaci v headless prohlížeči (nebo přes DevTools MCP).
-   - Zkontroluj bounding box (`element.getBoundingClientRect()`) otevřeného modálu vůči headeru a postrannímu panelu.
-2. **Responzivní breakpointy:**
-   - Otestuj layout minimálně ve 2 rozlišeních:
-     - Desktop standard: `1920x1080` (a `1366x768`)
-     - Mobil / tablet: `390x844` (nebo `768x1024`)
-3. **Screenshot verifikace:**
-   - Pořídit screenshot pro ověření kontrastu a nepřekrývání textů před finálním schválením.
+Při změnách shellu, navigace, stylů, témat nebo modálů ověřuj produkční build (`preview`) automatizovanou E2E sadou (`pnpm run test:e2e`):
+
+1. **Testovací matice (nikdy jen výchozí obrazovka!):**
+   - **Všechny klíčové pohledy, záložky i modály** × **Light i Dark režim** × min. **2–3 rozlišení** (např. `1920×1080`, `1366×768` / `1280×720`, příp. `1024×768` nebo mobil `390×844` dle cíle aplikace).
+   - *Varování:* Netestuj Light režim jen na úvodní obrazovce — kontrastní chyby se často skrývají na vedlejších záložkách, aktivních stavech a modálech.
+2. **Povinné aserce:**
+   - `0` horizontální overflow dokumentu i vnitřního `<header>` / toolbarů,
+   - `0` vnořených vertikálních scrollbarů,
+   - `0` `console.error` a `0` `pageerror`,
+   - `0` critical/serious nálezů WCAG 2.1 AA (`wcag2a`, `wcag2aa` přes `@axe-core/playwright`).
+3. **Vizuální kontrola screenshotů:**
+   - Ukládej screenshoty do `test-results/` (mimo git) a u velkých UI změn zkontroluj klíčové PNG vizuálně.
