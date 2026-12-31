@@ -3,14 +3,14 @@ name: aidd-project-architect
 description: >-
   Bootstrap, scaffold, and architect modern software projects optimized from day one for AI-driven development (AIDD / Vibecoding).
   Supports Web/Server-DB, Desktop Hybrid (Electron/Tauri), and Native/Systems/Real-Time/CLI (C++/Rust/Go) profiles with AGENTS.md constitution,
-  modular skills routing, fail-fast guardrails, automated quality gates, and verified initial commit.
+  modular skills routing, i18n-ready localization, fail-fast guardrails, automated quality gates, and verified initial commit.
 ---
 
-# AI Project Architect (AIDD v1.2 — Prosinec 2026)
+# AI Project Architect (AIDD v1.3 — Leden 2027)
 
 Tento autoritativní skill slouží k zakládání, scaffoldingu a architektuře nových softwarových projektů, které jsou od prvního řádku kódu navržené pro spolehlivý, transparentní a vysoce efektivní vývoj ve spolupráci s moderními AI agenty (**Google Antigravity IDE**, **Cursor**, **Claude Code**, **VS Code / Kilo Code**, **GitHub Copilot**).
 
-Vychází z produkčních zkušeností z vývoje systémů **ChronicleForge-2D**, **StoryForge (`v0.9.0`)** a **Harmonia Desktop (`v0.7.1`)**.
+Vychází z produkčních zkušeností z vývoje systémů **ChronicleForge-2D**, **StoryForge (`v0.9.0`)** a **Harmonia Desktop (`v0.7.2`)**.
 
 ---
 
@@ -104,6 +104,9 @@ flowchart TD
      2. **Desktop Hybrid** — Electron / Tauri (bez Dockeru, OS keychain, IPC, packaging).
      3. **Native / Systems / Real-Time / CLI** — C++ / Rust / Go (VST/DSP, herní enginy, nativní nástroje, bez Dockeru).
    - **Požadavky na rozhraní:** Web/CSS/WebView UI (dashboard, editor, web se scrollem), čistě nativní GUI, nebo bez UI.
+   - **Lokalizace & jazyková disciplína (i18n):**
+     - Pro každý projekt s UI je výchozí režim **`i18n-ready`** (start v 1 jazyce přes typované klíče a doménové namespaces, žádné hardcoded UI texty — režim „bez i18n“ je pro UI zakázán) nebo **`multi-locale`** (2+ jazyky od Day 1, např. `cs` + `en`, vč. parity testu). Pouze čistě headless CLI/DSP projekty bez UI vrstvu i18n přeskočí.
+     - Vždy platí jazykové rozdělení: **kód, identifikátory, i18n klíče a technické logy vždy anglicky**; UI texty (přes slovníky) a dokumentace dle projektu (obvykle česky).
    - **Technologické preference:** Preferovaný jazyk (TypeScript, Python, Rust, C++, Go), framework (React, Next.js, Fastify, FastAPI, JUCE/iPlug2), styling (Tailwind CSS v4).
    - **Autonomie vývoje:** Přednostní režim spolupráce (`guided` pro těsnou konzultaci vs. `batch_run` pro rychlé odbavování dávek).
    - **Specifikace vs. Issues (OpenSpec):** Zda projekt začíná se Spec-Driven workflow (`docs/specs/` a `docs/proposals/`) pro komplexní domény, nebo čistě přes GitHub Issues (s tím, že OpenSpec lze kdykoliv aktivovat později při škálování).
@@ -158,7 +161,7 @@ flowchart TD
    - `docs/ARCHITECTURE.md` — Návrh toků dat, modulárních rozhraní a diagramů.
    - `docs/CHANGELOG.md` — Založen se sekcí `## [Unreleased]`.
    - `docs/PROGRESS.md` — Pro sledování kontextu a checkpointů napříč sezeními.
-   - Volitelně: `docs/specs/README.md` (index živých specifikací při aktivaci OpenSpec) a `docs/audit/` + `docs/ROADMAP.md` pro údržbu po bootstrapu.
+   - Volitelně: `docs/specs/README.md` (index živých specifikací při aktivaci OpenSpec), `docs/i18n.md` (při `multi-locale`) a `docs/audit/` + `docs/ROADMAP.md` pro údržbu po bootstrapu.
 4. **Zapsaná kvalitní laťka (`docs/CONSTRAINTS.md`):**
    - Vygeneruj `docs/CONSTRAINTS.md` z `templates/constraints.template.md` a odkaž na něj z `AGENTS.md`.
    - Pro JS/TS projekty nainstaluj spustitelný Floor Guard (`templates/check-constraints-floor.template.mjs` → `scripts/check-constraints-floor.mjs`); v C++/Rust/Python tutéž roli plní nativní flagy kompilátoru a linteru.
@@ -183,13 +186,16 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
 3. **`ui-layout-guard-protocol` (pouze pro Web / CSS / WebView UI; u čistě nativního GUI nebo CLI přeskočit):**
    - Ze šablony `templates/ui-layout-guard-protocol.template.md`.
    - Strict Viewport Containment, Single-Scroll-Owner, flexbox `min-w-0`, Z-Index stupnice (0–60), `devLayoutGuardian` a automatizovaný Playwright + `@axe-core/playwright` audit.
-4. **`github-issues-protocol`:**
+4. **`i18n-localization-protocol` (všechny projekty s UI — `i18n-ready` / `multi-locale`; u čistě headless CLI/DSP bez UI přeskočit):**
+   - Ze šablony `templates/i18n-localization-protocol.template.md`.
+   - Jazyková disciplína (anglický kód/klíče/logy, UI přes i18n), doménové namespaces, CLDR pluralizace, hranice procesů a Parity Guard.
+5. **`github-issues-protocol`:**
    - Ze šablony `templates/github-issues-protocol.template.md`.
    - Správa chyb, čtení, zakládání a komentování issues přes `gh` CLI bez tokenových přepadů.
-5. **`spec-driven-protocol` (OpenSpec Standard):**
+6. **`spec-driven-protocol` (OpenSpec Standard):**
    - Ze šablony `templates/spec-driven-protocol.template.md` a `templates/proposal.template.md`.
    - Řídí životní cyklus velkých funkcí (`spec_propose` $\rightarrow$ `spec_apply` $\rightarrow$ `spec_archive`), přípravu mini-Lastenheftu a technických Zod schémat před psaním kódu.
-6. **Projektový Master Architect skill (`<project>-aidd-architect`):**
+7. **Projektový Master Architect skill (`<project>-aidd-architect`):**
    - Specializovaný autoritativní skill šitý na míru doméně projektu (např. real-time audio zero-allocation hot path, DSP, DB migrace, kánon příběhu).
 
 ---
@@ -211,6 +217,8 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
    - Standardizované příkazy: `dev`, `build`, `lint`, `typecheck`, `test`, `test:watch`, `constraints:check` (a pro Profil 1 `docker:dev`, pro UI `test:e2e`).
 4. **UI baseline (pouze pokud projekt obsahuje Web / CSS / WebView UI):**
    - Do `docs/CONSTRAINTS.md` přidej klávesovou dostupnost, viditelný focus, labely formulářů, kontrast ≥ 4.5:1 a zero critical/serious axe nález; LCP/CLS budgets jako `warn`. Automatizovaný Light/Dark Playwright + `@axe-core/playwright` audit řídí `ui-layout-guard-protocol`.
+5. **i18n baseline (všechny projekty s UI — `i18n-ready` / `multi-locale`):**
+   - Inicializuj statické doménové namespaces (`src/locales/<lang>/common.json`), compile-time kontrolu klíčů, validaci schématem a `<html lang>` synchronizaci (u Desktop Hybrid lehký slovník v Main + validovaný IPC). Pro `multi-locale` přidej `localeParity` test, `docs/i18n.md` a `i18n paritu` do `docs/CONSTRAINTS.md`.
 
 ---
 
@@ -222,7 +230,7 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
      - **Python:** `uv run ruff check . && uv run pytest`
      - **Rust:** `cargo clippy -- -D warnings && cargo test`
      - **C++/CMake:** `cmake --build --preset default && ctest --preset default --output-on-failure`
-   - **Trial run constraints:** na aktuálním kódu musí `docs/CONSTRAINTS.md` floor projít bez změn; čísla musí odpovídat realitě.
+   - **Trial run constraints:** na aktuálním kódu musí `docs/CONSTRAINTS.md` floor (a případný `localeParity` test u `multi-locale`) projít bez změn; čísla musí odpovídat realitě.
 2. **Vizuální audit & Layout Check (pokud projekt obsahuje UI):**
    - Ověř, že kořenový layout obsahuje `overflow-hidden` a správně rozdělené flexboxy.
    - Zkontroluj, že flex položky s proměnným obsahem mají nastaveno `min-w-0`.
@@ -232,7 +240,7 @@ Nainstaluj sadu specializovaných runbooků do `.agents/skills/` (nebo `.github/
 4. **Zobrazení přehledu vytvořených artefaktů:**
    - Vypiš strom adresářů a souborů.
 5. **Návrh Conventional Commit zprávy:**
-   - Např.: `chore: initialize project with AIDD v1.2 architecture, governance, ci and in-app diagnostics`
+   - Např.: `chore: initialize project with AIDD v1.3 architecture, governance, ci and in-app diagnostics`
 6. **Release Approval Gate:**
    - **Release readiness:** před migrací zálohuj nebo exportuj data; připrav reverzibilní migraci nebo explicitní „down“ postup; měj známou verzi, kterou lze vrátit (tag/commit); popiš rollback trigger a postup; po release proveď jeden healthcheck nebo smoke test.
    - **Vyčkej na explicitní schválení uživatele před provedením `git commit` i případného `git push`.**
@@ -288,6 +296,7 @@ Při provádění fází čerpej z připravených souborů ve složce `templates
 - `templates/bug-fixing-protocol.template.md` $\rightarrow$ `.agents/skills/bug-fixing-protocol/SKILL.md`
 - `templates/batch-runner-protocol.template.md` $\rightarrow$ `.agents/skills/batch-runner-protocol/SKILL.md`
 - `templates/ui-layout-guard-protocol.template.md` $\rightarrow$ `.agents/skills/ui-layout-guard-protocol/SKILL.md`
+- `templates/i18n-localization-protocol.template.md` $\rightarrow$ `.agents/skills/i18n-localization-protocol/SKILL.md`
 - `templates/github-issues-protocol.template.md` $\rightarrow$ `.agents/skills/github-issues-protocol/SKILL.md`
 - `templates/spec-driven-protocol.template.md` $\rightarrow$ `.agents/skills/spec-driven-protocol/SKILL.md`
 - `templates/proposal.template.md` $\rightarrow$ `docs/proposals/proposal.template.md`

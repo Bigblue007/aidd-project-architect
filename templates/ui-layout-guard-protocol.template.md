@@ -129,3 +129,6 @@ Při změnách shellu, navigace, stylů, témat nebo modálů ověřuj produkčn
    - `0` critical/serious nálezů WCAG 2.1 AA (`wcag2a`, `wcag2aa` přes `@axe-core/playwright`).
 3. **Vizuální kontrola screenshotů:**
    - Ukládej screenshoty do `test-results/` (mimo git) a u velkých UI změn zkontroluj klíčové PNG vizuálně.
+4. **Lokalizační determinismus (při aktivním i18n):**
+   - V `playwright.config.ts` vždy nastav explicitní `locale` (např. `'cs-CZ'`), aby CI v headless `en-US` nerozbíjelo testy.
+   - Preferuj stabilní selektory (`id`, `data-testid`, ARIA role) místo textových selektorů v jednom jazyce; u `multi-locale` přidej 1 E2E smoke test přepnutí jazyka a ověř `0` horizontálního overflow u delších překladů (CS/DE bývají o 20–35 % delší než EN).

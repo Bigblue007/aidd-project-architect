@@ -22,6 +22,7 @@
 | Testy | všechny projdou | `pnpm test` | před commitem & CI |
 | Build | úspěšný build | `pnpm build` | před commitem & CI |
 | E2E Layout & WCAG *(volitelné)* | 0 console/page chyb, 0 critical/serious axe | `pnpm run test:e2e` | před commitem & CI |
+| i18n parita *(při multi-locale)* | 100 % klíčů, CLDR plurálů a placeholderů | `pnpm test -- localeParity` | před commitem & CI |
 | Coverage ratchet | nesmí klesnout pod dnešní hodnotu | `pnpm test -- --coverage` | před commitem |
 
 ## Measured, not yet enforced (report, ne fail)
@@ -41,6 +42,7 @@
 
 - Klávesová dostupnost a viditelný focus.
 - Labely formulářů a kontrast ≥ 4.5:1.
+- Synchronizovaný atribut `<html lang>`, přeložené `aria-label`/`title` a žádné hardcoded UI texty (min. `i18n-ready`).
 - Žádný critical/serious nález v axe.
 - LCP ≤ 2500 ms a CLS ≤ 0.1 — jako `warn`, ne `fail`.
 

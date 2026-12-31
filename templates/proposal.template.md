@@ -54,6 +54,7 @@ export interface FeatureConfig {
 
 - [ ] **Fail-Fast:** Vstupní data validována schématem, žádné tiché polyfilly `||`.
 - [ ] **UI Layout:** Dodržen `min-w-0` u flex prvků a z-index stupnice (pokud obsahuje UI).
+- [ ] **i18n & Texty:** Kód/klíče/logy anglicky; žádné hardcoded UI texty; nové klíče a CLDR plurály doplněny ve všech aktivních jazycích vč. parity testu (pokud obsahuje UI).
 - [ ] **Bezpečnost:** Žádné citlivé tokeny v kódu ani v logu.
 
 ---

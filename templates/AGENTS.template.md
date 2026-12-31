@@ -30,6 +30,9 @@
 9. **Ověřování knihoven a API (Context7 MCP):**
    - Před generováním kódu využívajícího API jakékoli knihovny ověř aktuální dokumentaci přes **Context7 MCP** (nebo oficiální dokumentaci), nikoli z paměti modelu ani z `node_modules`.
    - K architektonickým rozhodnutím v `docs/adr/` uveď zdroj, verzi a datum ověření. Co nelze ověřit, označ `neověřeno`.
+10. **Jazyková disciplína & Lokalizace (i18n):**
+   - **Kód, identifikátory, i18n klíče, API/IPC kódy a technické logy (`logger`) vždy anglicky.** Dokumentace (`docs/`, `README.md`) a UI texty dle volby projektu (výchozí: [doplň, např. čeština]).
+   - U projektů s UI platí minimálně režim **`i18n-ready`** — **zákaz hardcoded uživatelských textů** v komponentách, helperech i nativních dialozích (vše přes typované i18n klíče, doménové namespaces a CLDR plurály dle `i18n-localization-protocol`).
 
 **Boundaries (Always / Ask first / Never):**
 
@@ -77,6 +80,7 @@ Než začneš analyzovat nebo upravovat kód, VŽDY zkontroluj, zda úkol nespad
 | **Oprava chyb & Bugfix** | `bug-fixing-protocol` | `.agents/skills/bug-fixing-protocol/SKILL.md` | Chirurgický řez, TDD reprodukce, zákaz fallbacků `||` a `??` |
 | **Dávkové řešení issues** | `batch-runner-protocol` | `.agents/skills/batch-runner-protocol/SKILL.md` | Autonomní odbavení issues, Dynamic Re-evaluation Gate |
 | **Layout & Vizuální audit** | `ui-layout-guard-protocol` | `.agents/skills/ui-layout-guard-protocol/SKILL.md` | Single-Scroll-Owner, `min-w-0`, Z-index, Playwright/axe *(jen Web/WebView UI)* |
+| **Lokalizace & Práce s textem** | `i18n-localization-protocol` | `.agents/skills/i18n-localization-protocol/SKILL.md` | Jazyková disciplína, doménové namespaces, CLDR plurály, Parity Guard *(projekty s UI)* |
 | **Správa GitHub Issues** | `github-issues-protocol` | `.agents/skills/github-issues-protocol/SKILL.md` | Práce přes `gh` CLI / GitHub MCP bez tokenových přepadů |
 
 ---
@@ -92,6 +96,7 @@ Než začneš analyzovat nebo upravovat kód, VŽDY zkontroluj, zda úkol nespad
   - `src/store/` — Stavový management (Zustand / Redux Toolkit / Pinia).
   - `src/services/` — Repozitářová vrstva, API klienti, externí služby.
   - `src/components/` — UI komponenty s důslednou ochranou layoutu.
+  - `src/locales/` — Typované doménové i18n slovníky, schéma balíčků a parity test *(u projektů s UI)*.
   - `src/utils/logger.ts` — In-App diagnostický logger s ring bufferem od Day 1.
 
 ---
@@ -125,3 +130,4 @@ Agent reaguje na tyto standardizované povely uživatele:
 5. UI komponenty nezpůsobují horizontální scroll a dodržují z-index stupnici.
 6. Commit zpráva odpovídá Conventional Commits (např. `feat(scope): message` nebo `fix(#12): message`).
 7. `docs/CONSTRAINTS.md` floor projde bez změn a validační suite vrací exit code 0.
+8. U projektů s UI nejsou v kódu hardcoded uživatelské texty a při `multi-locale` prochází `localeParity` test.

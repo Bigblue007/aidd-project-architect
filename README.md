@@ -40,7 +40,7 @@ Určitě to znáš: otevřeš editor, napíšeš do chatu své vysněné zadán�
 
 ## 📦 Co balíček obsahuje
 
-Aktuální verze balíčku: **AIDD v1.2** (Prosinec 2026) — podporuje **3 Runtime profily** (*Web / Server-DB*, *Desktop Hybrid*, *Native / Systems / Real-Time / CLI*) a volitelný **Dual-Agent Routing** (silný model pro architekturu/OpenSpec/review vs. rychlý model pro atomická issues).
+Aktuální verze balíčku: **AIDD v1.3** (Leden 2027) — podporuje **3 Runtime profily** (*Web / Server-DB*, *Desktop Hybrid*, *Native / Systems / Real-Time / CLI*), výchozí **`i18n-ready` lokalizaci** pro UI projekty a volitelný **Dual-Agent Routing** (silný model pro architekturu/OpenSpec/review vs. rychlý model pro atomická issues).
 
 V adresáři `templates/` najdeš připravené stavební kameny:
 
@@ -55,7 +55,8 @@ V adresáři `templates/` najdeš připravené stavební kameny:
 | `logger.template.ts` | In-App diagnostický logger s ring bufferem, `WeakSet` ochranou, LLM `*_tokens` allowlistem a Markdown exportem |
 | `bug-fixing-protocol.template.md` | Chirurgický postup odstraňování chyb bez plošného přepisování |
 | `batch-runner-protocol.template.md` | Autonomní odbavování dávek úkolů s re-evaluací závislostí |
-| `ui-layout-guard-protocol.template.md` | Single-Scroll-Owner, `min-w-0`, Z-index 0–60 a automatizovaný Playwright + `@axe-core/playwright` audit |
+| `ui-layout-guard-protocol.template.md` | Single-Scroll-Owner, `min-w-0`, Z-index 0–60 a automatizovaný Playwright + `@axe-core/playwright` audit (vč. i18n determinismu) |
+| `i18n-localization-protocol.template.md` | Pravidla lokalizace (`i18n-ready` / `multi-locale`), jazyková disciplína, doménové namespaces, CLDR plurály a Parity Guard |
 | `spec-driven-protocol.template.md` | OpenSpec životní cyklus (`docs/specs/README.md`, `docs/proposals/archive/`) pro velká zadání |
 | `proposal.template.md` | Šablona pro strukturovaný návrh nové funkce před psaním kódu |
 | `github-issues-protocol.template.md` | Práce s GitHub Issues přes `gh` CLI / MCP, taxonomie štítků a formát delegovatelného issue |
